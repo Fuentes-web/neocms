@@ -5,7 +5,7 @@ import ResourceDelete from './delete'
 import { Image as ImageIcon, FileText, File } from 'lucide-react'
 
 export default async function ResourcesPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: resources } = await supabase
     .from('resources').select('*').order('created_at', { ascending: false })

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import SettingsForm from './form'
 
 export default async function SettingsPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: settings } = await supabase.from('site_settings').select('*')
 
   const settingsMap: Record<string, unknown> = {}

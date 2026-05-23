@@ -4,7 +4,7 @@ import UserRoleSelect from './role-select'
 import { Users } from 'lucide-react'
 
 export default async function UsersPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: profiles } = await supabase
     .from('profiles').select('*').order('created_at', { ascending: false })
 

@@ -3,7 +3,7 @@ import { FileText, Users, Image, Layout } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 
 export default async function DashboardPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   const [pages, users, resources, sections] = await Promise.all([
     supabase.from('pages').select('id, title, status, created_at').order('created_at', { ascending: false }).limit(5),

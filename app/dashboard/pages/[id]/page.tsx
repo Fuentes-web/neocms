@@ -4,7 +4,7 @@ import PageForm from '../page-form'
 import SectionManager from '@/components/section-manager'
 
 export default async function EditPagePage({ params }: { params: { id: string } }) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: page } = await supabase.from('pages').select('*').eq('id', params.id).single()
   if (!page) notFound()

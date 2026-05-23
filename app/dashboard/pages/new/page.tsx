@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import PageForm from '../page-form'
 
 export default async function NewPagePage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   return (

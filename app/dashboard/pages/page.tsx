@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/utils'
 import DeletePageButton from './delete-button'
 
 export default async function PagesPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: pages } = await supabase
     .from('pages')
     .select('*, profiles(full_name)')

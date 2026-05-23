@@ -3,7 +3,7 @@ import { formatDate } from '@/lib/utils'
 import { Activity } from 'lucide-react'
 
 export default async function ActivityPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: logs } = await supabase
     .from('activity_log')
     .select('*, profiles(full_name)')
