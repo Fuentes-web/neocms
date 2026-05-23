@@ -2,13 +2,13 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { Layers } from 'lucide-react'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [debug, setDebug] = useState('')
   const router = useRouter()
   const supabase = createClient()
 
@@ -16,135 +16,63 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    setDebug('')
-
-    // Verifica que las variables de entorno llegan al cliente
-    setDebug(`URL: ${process.env.NEXT_PUBLIC_SUPABASE_URL?.slice(0, 30)}...`)
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-
-    // Muestra el error exacto de Supabase
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      setError(`Error exacto: ${error.message} | Status: ${error.status} | Code: ${error.code}`)
+      setError('Credenciales inválidas. Verifica tu email y contraseña.')
       setLoading(false)
     } else {
-      setDebug(`Login OK - User: ${data.user?.email}`)
       router.push('/dashboard')
       router.refresh()
     }
   }
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center',
-      fontFamily: 'sans-serif',
-      backgroundColor: '#f5f5f5'
-    }}>
-      <div style={{
-        backgroundColor: 'white',
-        padding: '2rem',
-        borderRadius: '8px',
-        border: '1px solid #e0e0e0',
-        width: '100%',
-        maxWidth: '400px'
-      }}>
-        <h1 style={{ marginBottom: '1.5rem' }}>NeoCMS — Debug Login</h1>
-
-        {/* Muestra info de debug */}
-        {debug && (
-          <div style={{
-            backgroundColor: '#f0f9ff',
-            border: '1px solid #bae6fd',
-            color: '#0369a1',
-            padding: '0.75rem',
-            borderRadius: '6px',
-            marginBottom: '1rem',
-            fontSize: '0.75rem',
-            wordBreak: 'break-all'
-          }}>
-            {debug}
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-indigo-600 rounded-2xl mb-4 shadow-lg">
+            <Layers className="w-7 h-7 text-white" />
           </div>
-        )}
+          <h1 className="text-2xl font-bold text-gray-900">NeoCMS</h1>
+          <p className="text-gray-500 text-sm mt-1">Panel de administración</p>
+        </div>
 
-        {error && (
-          <div style={{
-            backgroundColor: '#fff0f0',
-            border: '1px solid #ffcccc',
-            color: '#cc0000',
-            padding: '0.75rem',
-            borderRadius: '6px',
-            marginBottom: '1rem',
-            fontSize: '0.8rem',
-            wordBreak: 'break-all'
-          }}>
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.875rem', fontWeight: 500 }}>
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              placeholder="admin@neocms.com"
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                border: '1px solid #ddd',
-                borderRadius: '6px',
-                fontSize: '0.875rem',
-                boxSizing: 'border-box'
-              }}
-            />
-          </div>
-
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.875rem', fontWeight: 500 }}>
-              Contraseña
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                border: '1px solid #ddd',
-                borderRadius: '6px',
-                fontSize: '0.875rem',
-                boxSizing: 'border-box'
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '0.7rem',
-              backgroundColor: loading ? '#a5b4fc' : '#4f46e5',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              cursor: loading ? 'not-allowed' : 'pointer'
-            }}
-          >
-            {loading ? 'Verificando...' : 'Iniciar sesión'}
-          </button>
-        </form>
+        <div className="card p-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-6">Iniciar sesión</h2>
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4">
+              {error}
+            </div>
+          )}
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="label">Email</label>
+              <input
+                type="email"
+                className="input"
+                placeholder="admin@ejemplo.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="label">Contraseña</label>
+              <input
+                type="password"
+                className="input"
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" disabled={loading}
+              className="w-full btn-primary justify-center py-2.5 mt-2">
+              {loading ? 'Entrando...' : 'Entrar al panel'}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   )
