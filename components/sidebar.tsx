@@ -1,82 +1,112 @@
 'use client'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard, FileText, Layout, Users, Image,
-  Menu, Settings, LogOut, Layers, Activity
+  LayoutDashboard, FileText, Layout, Users,
+  Image, Menu, Settings, LogOut, Layers, Activity
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { cn } from '@/lib/utils'
 import type { User } from '@supabase/supabase-js'
 import type { Profile } from '@/lib/types'
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/dashboard/pages', icon: FileText, label: 'Páginas' },
-  { href: '/dashboard/sections', icon: Layout, label: 'Secciones' },
-  { href: '/dashboard/users', icon: Users, label: 'Usuarios' },
-  { href: '/dashboard/resources', icon: Image, label: 'Recursos' },
-  { href: '/dashboard/menus', icon: Menu, label: 'Menús' },
-  { href: '/dashboard/activity', icon: Activity, label: 'Actividad' },
-  { href: '/dashboard/settings', icon: Settings, label: 'Configuración' },
+  { href: '/dashboard',            icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/dashboard/pages',      icon: FileText,         label: 'Páginas' },
+  { href: '/dashboard/sections',   icon: Layout,           label: 'Secciones' },
+  { href: '/dashboard/users',      icon: Users,            label: 'Usuarios' },
+  { href: '/dashboard/resources',  icon: Image,            label: 'Recursos' },
+  { href: '/dashboard/menus',      icon: Menu,             label: 'Menús' },
+  { href: '/dashboard/activity',   icon: Activity,         label: 'Actividad' },
+  { href: '/dashboard/settings',   icon: Settings,         label: 'Configuración' },
 ]
 
 interface Props { user: User; profile: Profile | null }
 
 export default function Sidebar({ user, profile }: Props) {
   const pathname = usePathname()
-  const router = useRouter()
   const supabase = createClient()
 
   async function handleLogout() {
     await supabase.auth.signOut()
-    router.push('/login')
+    window.location.href = '/login'
   }
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-[260px] bg-white border-r border-gray-200 flex flex-col z-10">
+    <aside style={{
+      position: 'fixed', left: 0, top: 0, height: '100%', width: '260px',
+      backgroundColor: 'white', borderRight: '1px solid #e5e7eb',
+      display: 'flex', flexDirection: 'column', zIndex: 10
+    }}>
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
-        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-          <Layers className="w-4 h-4 text-white" />
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: '10px',
+        padding: '20px', borderBottom: '1px solid #f3f4f6'
+      }}>
+        <div style={{
+          width: '32px', height: '32px', backgroundColor: '#4f46e5',
+          borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+        }}>
+          <Layers size={18} color="white" />
         </div>
-        <span className="font-bold text-gray-900 text-lg">NeoCMS</span>
+        <span style={{ fontWeight: 700, fontSize: '1.1rem', color: '#1f2937' }}>NeoCMS</span>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav style={{ flex: 1, padding: '12px', overflowY: 'auto' }}>
         {navItems.map(({ href, icon: Icon, label }) => {
           const isActive = href === '/dashboard'
             ? pathname === href
             : pathname.startsWith(href)
           return (
-            <Link key={href} href={href}
-              className={cn('sidebar-link', isActive && 'active')}>
-              <Icon className="w-4 h-4 flex-shrink-0" />
+            <Link key={href} href={href} style={{
+              display: 'flex', alignItems: 'center', gap: '10px',
+              padding: '8px 12px', borderRadius: '8px', marginBottom: '2px',
+              fontSize: '0.875rem', fontWeight: 500, textDecoration: 'none',
+              backgroundColor: isActive ? '#eef2ff' : 'transparent',
+              color: isActive ? '#4338ca' : '#4b5563',
+              transition: 'background-color 0.15s, color 0.15s'
+            }}>
+              <Icon size={16} />
               {label}
             </Link>
           )
         })}
       </nav>
 
-      {/* User */}
-      <div className="p-3 border-t border-gray-100">
-        <div className="flex items-center gap-3 px-2 py-2 mb-1">
-          <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-xs font-bold">
+      {/* Usuario */}
+      <div style={{ padding: '12px', borderTop: '1px solid #f3f4f6' }}>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '10px',
+          padding: '8px 12px', marginBottom: '4px'
+        }}>
+          <div style={{
+            width: '32px', height: '32px', borderRadius: '50%',
+            backgroundColor: '#eef2ff', display: 'flex',
+            alignItems: 'center', justifyContent: 'center',
+            color: '#4f46e5', fontSize: '0.75rem', fontWeight: 700, flexShrink: 0
+          }}>
             {(profile?.full_name || user.email || 'U')[0].toUpperCase()}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 500, color: '#1f2937', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {profile?.full_name || 'Usuario'}
             </p>
-            <p className="text-xs text-gray-500 truncate capitalize">
+            <p style={{ margin: 0, fontSize: '0.75rem', color: '#6b7280', textTransform: 'capitalize' }}>
               {profile?.role || 'editor'}
             </p>
           </div>
         </div>
-        <button onClick={handleLogout}
-          className="sidebar-link w-full text-red-600 hover:bg-red-50 hover:text-red-700">
-          <LogOut className="w-4 h-4" />
+        <button onClick={handleLogout} style={{
+          display: 'flex', alignItems: 'center', gap: '10px',
+          padding: '8px 12px', borderRadius: '8px', width: '100%',
+          fontSize: '0.875rem', fontWeight: 500, border: 'none',
+          backgroundColor: 'transparent', color: '#dc2626',
+          cursor: 'pointer', transition: 'background-color 0.15s'
+        }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+        >
+          <LogOut size={16} />
           Cerrar sesión
         </button>
       </div>
