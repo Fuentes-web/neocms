@@ -1,7 +1,6 @@
 'use client'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
 import { Layers } from 'lucide-react'
 
 export default function LoginPage() {
@@ -9,67 +8,111 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const router = useRouter()
+  const [debug, setDebug] = useState('')
   const supabase = createClient()
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    setDebug('')
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+
     if (error) {
-      setError('Credenciales inválidas. Verifica tu email y contraseña.')
+      setError(`Error: ${error.message} (${error.status})`)
       setLoading(false)
-    } else {
-      router.push('/dashboard')
-      router.refresh()
+      return
+    }
+
+    if (data.session) {
+      setDebug(`Sesión OK: ${data.user?.email}. Redirigiendo...`)
+      // Redirigir con window.location en vez de router.push
+      window.location.href = '/dashboard'
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-indigo-600 rounded-2xl mb-4 shadow-lg">
-            <Layers className="w-7 h-7 text-white" />
+    <div style={{
+      minHeight: '100vh', display: 'flex', alignItems: 'center',
+      justifyContent: 'center', fontFamily: 'sans-serif',
+      background: 'linear-gradient(135deg, #eef2ff 0%, #ffffff 50%, #f5f3ff 100%)'
+    }}>
+      <div style={{ width: '100%', maxWidth: '420px', padding: '1rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <div style={{
+            width: '56px', height: '56px', background: '#4f46e5',
+            borderRadius: '16px', display: 'inline-flex',
+            alignItems: 'center', justifyContent: 'center', marginBottom: '1rem'
+          }}>
+            <Layers size={28} color="white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">NeoCMS</h1>
-          <p className="text-gray-500 text-sm mt-1">Panel de administración</p>
+          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#1f2937' }}>NeoCMS</h1>
+          <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: '0.9rem' }}>Panel de administración</p>
         </div>
 
-        <div className="card p-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Iniciar sesión</h2>
+        <div style={{
+          background: 'white', borderRadius: '12px',
+          border: '1px solid #e5e7eb', padding: '2rem',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+        }}>
+          <h2 style={{ margin: '0 0 1.5rem', fontSize: '1.1rem', fontWeight: 600, color: '#1f2937' }}>
+            Iniciar sesión
+          </h2>
+
+          {debug && (
+            <div style={{
+              background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px',
+              padding: '10px 12px', marginBottom: '12px', fontSize: '13px', color: '#15803d'
+            }}>
+              {debug}
+            </div>
+          )}
+
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4">
+            <div style={{
+              background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px',
+              padding: '10px 12px', marginBottom: '12px', fontSize: '13px', color: '#dc2626'
+            }}>
               {error}
             </div>
           )}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="label">Email</label>
+
+          <form onSubmit={handleLogin}>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
+                Email
+              </label>
               <input
-                type="email"
-                className="input"
-                placeholder="admin@ejemplo.com"
-                value={email}
+                type="email" required value={email}
                 onChange={e => setEmail(e.target.value)}
-                required
+                placeholder="admin@neocms.com"
+                style={{
+                  width: '100%', padding: '10px 12px', border: '1px solid #d1d5db',
+                  borderRadius: '8px', fontSize: '0.875rem', outline: 'none', boxSizing: 'border-box'
+                }}
               />
             </div>
-            <div>
-              <label className="label">Contraseña</label>
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
+                Contraseña
+              </label>
               <input
-                type="password"
-                className="input"
-                placeholder="••••••••"
-                value={password}
+                type="password" required value={password}
                 onChange={e => setPassword(e.target.value)}
-                required
+                placeholder="••••••••"
+                style={{
+                  width: '100%', padding: '10px 12px', border: '1px solid #d1d5db',
+                  borderRadius: '8px', fontSize: '0.875rem', outline: 'none', boxSizing: 'border-box'
+                }}
               />
             </div>
-            <button type="submit" disabled={loading}
-              className="w-full btn-primary justify-center py-2.5 mt-2">
-              {loading ? 'Entrando...' : 'Entrar al panel'}
+            <button type="submit" disabled={loading} style={{
+              width: '100%', padding: '11px', background: loading ? '#a5b4fc' : '#4f46e5',
+              color: 'white', border: 'none', borderRadius: '8px',
+              fontSize: '0.875rem', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer'
+            }}>
+              {loading ? 'Verificando...' : 'Entrar al panel'}
             </button>
           </form>
         </div>
